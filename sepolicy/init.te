@@ -4,3 +4,6 @@ allow init labeledfs:filesystem associate;
 allow init power_dev:file { relabelto setattr };
 allow init panel_dev:file { relabelto setattr };
 allow init self:process execmem;
+
+# Match jf: init mounts the existing EFS partition at this labeled directory.
+allow init efs_file:dir mounton;
