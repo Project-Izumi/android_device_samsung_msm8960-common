@@ -8,7 +8,6 @@
 /data/RS(.*)								u:object_r:radio_data_file:s0
 
 /dev/block/platform/msm_sdcc\.1/by-name/efs				u:object_r:efs_block_device:s0
-/dev/block/platform/msm_sdcc\.1/by-name/persist				u:object_r:persist_block_device:s0
 
 /dev/audience_a2220							u:object_r:audio_device:s0
 /dev/kgsl-2d(.*)							u:object_r:gpu_device:s0
@@ -26,8 +25,11 @@
 /sys/devices/virtual/timed_output/vibrator/pwm_value			u:object_r:power_dev:s0
 /sys/module/dhd/parameters/nvram_path                   u:object_r:sysfs_wifi_nv_path:s0
 
-/system/bin/macloader							u:object_r:macloader_exec:s0
+/(vendor|system/vendor)/bin/macloader							u:object_r:macloader_exec:s0
 /system/bin/orientationd						u:object_r:orientationd_exec:s0
 
 /data/data/com.android.providers.telephony/databases(/.*)?         	u:object_r:radio_data_file:s0
 /data/data/com.android.providers.telephony/shared_prefs(/.*)?      	u:object_r:radio_data_file:s0
+
+# Non-DT MSM8960 UIO platform device; retain the bounded rmtfs mapping.
+/sys/devices/platform/msm_sharedmem/uio/uio[0-9]+(/.*)? u:object_r:sysfs_uio_file:s0

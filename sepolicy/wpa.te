@@ -1,8 +1,8 @@
-allow wpa efs_file:dir search;
-allow wpa wifi_efs_file:file r_file_perms;
+allow hal_wifi_supplicant_default efs_file:dir search;
+allow hal_wifi_supplicant_default wifi_efs_file:file r_file_perms;
 
-type_transition wpa system_data_file:file wifi_data_file;
+type_transition hal_wifi_supplicant_default system_data_file:file wifi_data_file;
 
-allow wpa rfkill_device:chr_file rw_file_perms;
-allow wpa system_data_file:dir { search add_name write };
-allow wpa wifi_data_file:file { open write };
+allow hal_wifi_supplicant_default rfkill_device:chr_file rw_file_perms;
+allow hal_wifi_supplicant_default system_data_file:dir { search add_name write };
+allow hal_wifi_supplicant_default wifi_data_file:file { open write };

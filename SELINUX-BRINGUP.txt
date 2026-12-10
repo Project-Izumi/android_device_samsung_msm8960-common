@@ -1,0 +1,58 @@
+Izumi d2 Android 11 SELinux bring-up
+==================================
+
+Neverallow checks remain enabled, including in userdebug builds. No Izumi
+domain is deliberately made permissive. The inherited AOSP su and Lineage
+A/B backuptool domains remain permissive in userdebug policy; su is excluded
+from this product (LINEAGE_BUILD is set and WITH_SU=false), and d2 does not
+use A/B update_engine/postinstall. These are not hardware bring-up exceptions. Qualcomm factory-test policies are
+excluded because the corresponding tools are not installed by this product.
+
+The Android 11 adaptation includes:
+- Wi-Fi services use the Android 11 supplicant and hostapd domains.
+- macloader is installed and labeled under /vendor/bin.
+- Property reads use get_prop rather than file ioctl/locking permissions.
+- Performance HAL service privileges are scoped to server domains, so clients
+  do not inherit permission to inspect or signal other applications.
+- Qualcomm Bluetooth helper processes have the domain attribute required for
+  the platform ioctl restrictions to apply.
+- Kernel-owned sysfs nodes use fs_type; policy does not pretend it can create
+  sysfs entries or cgroup control files.
+- Generic DAC bypass capabilities and obsolete cross-application file access
+  have been removed. Required access must come from file ownership and groups.
+- Camera service ownership uses the existing camera_service_server attribute
+  for the legacy camera-in-mediaserver configuration. This does not authorize
+  arbitrary services to register the camera service.
+
+Open hardware/security items
+---------------------------
+The stock MF1 rmt_storage contains a /dev/mem path and is retained only as an
+archived input. The installed daemon is the d2/deb-mob30x UIO replacement from
+TheMuppets commit 5e518461e894dfe2444f112ad8321c0f2c473f4d (2016-10-08).
+Its /dev/uio mapping is bounded by the kernel's named 3 MiB rmtfs resource at
+0x8fb00000. The corresponding UIO driver and platform registration are already
+present in the d2 kernel. The stale SYS_RAWIO permission has been removed;
+no /dev/mem permission is added. This preserves the established d2 solution
+used by LineageOS 14.1, while MF1 modem interoperability still needs testing.
+
+Legacy camera code requesting sockets directly under /data needs a dedicated
+directory/label adaptation; broad writes to the /data root are not granted.
+Unrestricted executable text relocations against system_file were removed.
+Camera blob relocation and socket behavior remain unverified on hardware.
+
+Removed DAC bypasses may expose incorrect legacy device-node ownership. Fix
+specific ueventd/init ownership or service groups after checking stock behavior
+and observed denials; do not feed all AVCs into audit2allow or disable enforcing.
+
+Compilation and policy validation do not prove successful boot or functioning
+Wi-Fi, Bluetooth, camera, audio, GNSS, or cellular service. First-boot evidence
+must include getenforce, kernel logs, logcat -b all, and service crash reports.
+
+Host validation (2026-12-10)
+--------------------------
+Android 11 selinux_policy completed successfully with neverallow checks,
+API compatibility checks and sepolicy_tests enabled. The compiled precompiled
+policy reports only the inherited debug domains su and backuptool as permissive.
+No rmt_storage raw-memory allowance or global permissive boot option was added.
+The non-DT /sys/devices/platform/msm_sharedmem/uio path now has sysfs_uio_file;
+confirm the actual label and discovery on the first hardware boot.

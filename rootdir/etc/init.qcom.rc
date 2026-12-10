@@ -606,7 +606,7 @@ service ds_fmc_appd /system/bin/ds_fmc_appd -p "rmnet0" -D
 on property:persist.data.ds_fmc_app.mode=1
     start ds_fmc_appd
 
-service macloader /system/bin/macloader
+service macloader /vendor/bin/macloader
     class late_start
     oneshot
     seclabel u:r:macloader:s0
