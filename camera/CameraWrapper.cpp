@@ -39,6 +39,15 @@
 
 using namespace android;
 
+// Keep the existing Samsung wire keys local; Android 11 no longer declares
+// these vendor extensions in CameraParameters. Values match CameraParametersExtra.h.
+static constexpr char kKEY_ISO_MODE[] = "iso";
+static constexpr char kKEY_ZSL[] = "zsl";
+static constexpr char kKEY_SAMSUNG_CAMERA_MODE[] = "cam_mode";
+static constexpr char kKEY_SUPPORTED_ISO_MODES[] = "iso-values";
+static constexpr char kKEY_FACE_DETECTION[] = "face-detection";
+static constexpr char kKEY_SUPPORTED_FACE_DETECTION[] = "face-detection-values";
+
 static Mutex gCameraWrapperLock;
 static camera_module_t *gVendorModule = 0;
 
@@ -351,17 +360,17 @@ static int camera_set_parameters(struct camera_device *device,
 
     /* Map the corrected ISO values to the ones in the HAL */
     if(params.get("iso")) {
-        const char *isoMode = params.get(CameraParameters::KEY_ISO_MODE);
+        const char *isoMode = params.get(kKEY_ISO_MODE);
         if(!strcmp(isoMode, "ISO100"))
-            params.set(CameraParameters::KEY_ISO_MODE, "100");
+            params.set(kKEY_ISO_MODE, "100");
         else if(!strcmp(isoMode, "ISO200"))
-            params.set(CameraParameters::KEY_ISO_MODE, "200");
+            params.set(kKEY_ISO_MODE, "200");
         else if(!strcmp(isoMode, "ISO400"))
-            params.set(CameraParameters::KEY_ISO_MODE, "400");
+            params.set(kKEY_ISO_MODE, "400");
         else if(!strcmp(isoMode, "ISO800"))
-            params.set(CameraParameters::KEY_ISO_MODE, "800");
+            params.set(kKEY_ISO_MODE, "800");
         else if(!strcmp(isoMode, "ISO1600"))
-            params.set(CameraParameters::KEY_ISO_MODE, "1600");
+            params.set(kKEY_ISO_MODE, "1600");
     }
 
 #ifdef DERP2
@@ -372,18 +381,18 @@ static int camera_set_parameters(struct camera_device *device,
     if (params.get(CameraParameters::KEY_RECORDING_HINT))
         isVideo = !strcmp(params.get(CameraParameters::KEY_RECORDING_HINT), "true");
 
-    if (params.get(CameraParameters::KEY_ZSL))
-        isZsl = !strcmp(params.get(CameraParameters::KEY_ZSL), "on");
+    if (params.get(kKEY_ZSL))
+        isZsl = !strcmp(params.get(kKEY_ZSL), "on");
 
     /* ZSL: Always set KEY_SAMSUNG_CAMERA_MODE to 1 */
     if (isZsl)
-        params.set(CameraParameters::KEY_SAMSUNG_CAMERA_MODE, "1");
+        params.set(kKEY_SAMSUNG_CAMERA_MODE, "1");
 
     /* Reset continuous focus tracker */
     CAF = false;
 
     if (id == FRONT_CAMERA_ID) {
-        params.set(CameraParameters::KEY_SAMSUNG_CAMERA_MODE, isVideo ? "1" : "0");
+        params.set(kKEY_SAMSUNG_CAMERA_MODE, isVideo ? "1" : "0");
         params.set(CameraParameters::KEY_SUPPORTED_PREVIEW_SIZES, "960x720");
     } else {
         /* Are we in continuous focus mode? */
@@ -423,7 +432,7 @@ static char *camera_get_parameters(struct camera_device *device)
     params.dump();
 
     /* Photos: Correct exposed ISO values */
-    params.set(CameraParameters::KEY_SUPPORTED_ISO_MODES, iso_values[id]);
+    params.set(kKEY_SUPPORTED_ISO_MODES, iso_values[id]);
 
 #ifdef DERP2
     /* Fix exposure settings */
@@ -442,8 +451,8 @@ static char *camera_get_parameters(struct camera_device *device)
     /* Disable all forms of face detection */
     params.set(CameraParameters::KEY_MAX_NUM_DETECTED_FACES_HW, "0");
     params.set(CameraParameters::KEY_MAX_NUM_DETECTED_FACES_SW, "0");
-    params.set(CameraParameters::KEY_FACE_DETECTION, "off");
-    params.set(CameraParameters::KEY_SUPPORTED_FACE_DETECTION, "off");
+    params.set(kKEY_FACE_DETECTION, "off");
+    params.set(kKEY_SUPPORTED_FACE_DETECTION, "off");
 
     ALOGV("%s: Fixed parameters:", __FUNCTION__);
     params.dump();
