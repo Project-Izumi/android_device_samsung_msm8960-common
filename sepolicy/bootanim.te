@@ -1,1 +1,9 @@
 allow bootanim graphics_device:chr_file rw_file_perms;
+
+# Native OpenSL ES startup playback registers with AudioService and receives
+# AudioTrack callbacks. Fix5 logs show denied service lookup and callback.
+allow bootanim audio_service:service_manager find;
+binder_call(bootanim, system_server)
+binder_call(audioserver, bootanim)
+# Used by the bootanimation audio gate to exclude userspace reboot playback.
+get_prop(bootanim, userspace_reboot_exported_prop)
