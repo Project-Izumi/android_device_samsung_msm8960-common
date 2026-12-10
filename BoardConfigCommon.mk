@@ -23,6 +23,9 @@ TARGET_BOARD_PLATFORM_GPU := qcom-adreno200
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := krait
 
+# Matches the imported jf Binder UAPI in Izumi's d2 kernel (ARMv7 CPU).
+TARGET_USES_64_BIT_BINDER := true
+
 # Kernel
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom user_debug=31 zcache
 BOARD_KERNEL_BASE := 0x80200000
