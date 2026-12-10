@@ -32,6 +32,16 @@ on init
     chown system system /sys/class/android_usb/android0/terminal_version
     chmod 0660 /sys/class/android_usb/android0/terminal_version
 
+# Android 11 adbd uses FunctionFS; retain the Samsung composite gadget.
+# Match jf's legacy synchronous transport for this pre-AIO FunctionFS driver.
+on fs
+    mkdir /dev/usb-ffs 0770 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mount functionfs adb /dev/usb-ffs/adb uid=2000,gid=2000
+    write /sys/class/android_usb/android0/f_ffs/aliases adb
+    setprop sys.usb.ffs.aio_compat 1
+    setprop ro.adb.nonblocking_ffs false
+
 on boot
     write /sys/class/android_usb/f_mass_storage/inquiry_string "Samsung"
     write /sys/class/android_usb/android0/iManufacturer "Samsung"
