@@ -12,7 +12,7 @@
 /dev/audience_a2220							u:object_r:audio_device:s0
 /dev/kgsl-2d(.*)							u:object_r:gpu_device:s0
 /dev/rfkill								u:object_r:rfkill_device:s0
-/dev/timerirq								u:object_r:timerirq_dev:s0
+/dev/timerirq								u:object_r:sensors_device:s0
 
 /efs/FactoryApp/baro_delta						u:object_r:sensors_efs_file:s0
 /efs/wifi/.mac.info							u:object_r:wifi_efs_file:s0
@@ -39,3 +39,7 @@
 
 # Read-only modem firmware mountpoint, also present in the system root image.
 /firmware-mdm(/.*)?    u:object_r:firmware_file:s0
+
+# InvenSense device nodes belong to the dedicated Android 11 sensor HAL.
+/dev/mpu    u:object_r:sensors_device:s0
+/dev/mpuirq u:object_r:sensors_device:s0
