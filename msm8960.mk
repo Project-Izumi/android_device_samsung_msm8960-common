@@ -180,5 +180,7 @@ PRODUCT_PACKAGES += \
 # Common Qualcomm
 $(call inherit-product, device/samsung/qcom-common/qcom-common.mk)
 
-# Permission XML modules are also required by NFC; install each once.
-PRODUCT_PACKAGES += com.android.nfc_extras.xml com.nxp.mifare.xml
+# nfc-extras now installs its own permission XML module.
+PRODUCT_PACKAGES += com.android.nfc_extras.xml
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/com.nxp.mifare.xml:system/etc/permissions/com.nxp.mifare.xml
