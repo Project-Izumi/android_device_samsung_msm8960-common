@@ -86,6 +86,9 @@ TARGET_USE_SDCLANG := false
 
 # SELinux
 include device/qcom/sepolicy-legacy/sepolicy.mk
+# The upstream legacy helper suppresses neverallows for userdebug by default.
+# Keep these security checks active while adapting the S3 policy.
+SELINUX_IGNORE_NEVERALLOWS := false
 BOARD_VENDOR_SEPOLICY_DIRS += device/samsung/msm8960-common/sepolicy
 
 # Vold
