@@ -31,8 +31,6 @@
 
 #include "power.h"
 
-#define STATE_ON "state=1"
-
 #define CPUFREQ_LIMIT_PATH "/sys/kernel/cpufreq_limit/cpufreq/"
 #define INTERACTIVE_PATH "/sys/devices/system/cpu/cpufreq/interactive/"
 
@@ -40,7 +38,7 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static int boostpulse_fd = -1;
 
 static int current_power_profile = -1;
-static int requested_power_profile = -1;
+static void set_power_profile(int profile);
 
 static int sysfs_write_str(char *path, char *s)
 {
@@ -92,6 +90,7 @@ static int is_profile_valid(int profile)
 static void power_init(__attribute__((unused)) struct power_module *module)
 {
     ALOGI("%s", __func__);
+    set_power_profile(PROFILE_BALANCED);
 }
 
 static int boostpulse_open()
@@ -183,14 +182,11 @@ static void process_video_encode_hint(void *metadata)
 {
     int on;
 
-    if (!metadata)
-        return;
-
     /* Break out early if governor is not interactive */
     if (!check_governor())
         return;
 
-    on = !strncmp(metadata, STATE_ON, sizeof(STATE_ON));
+    on = metadata != NULL && *(int32_t *)metadata != 0;
 
     sysfs_write_int(INTERACTIVE_PATH "timer_rate", on ?
             VID_ENC_TIMER_RATE :
@@ -210,7 +206,6 @@ static void power_hint(__attribute__((unused)) struct power_module *module,
     switch (hint) {
     case POWER_HINT_INTERACTION:
     case POWER_HINT_LAUNCH:
-    case POWER_HINT_CPU_BOOST:
         if (!is_profile_valid(current_power_profile)) {
             ALOGD("%s: no power profile selected yet", __func__);
             return;
@@ -236,9 +231,10 @@ static void power_hint(__attribute__((unused)) struct power_module *module,
             }
         }
         break;
-    case POWER_HINT_SET_PROFILE:
+    case POWER_HINT_LOW_POWER:
         pthread_mutex_lock(&lock);
-        set_power_profile(*(int32_t *)data);
+        set_power_profile(data != NULL && *(int32_t *)data != 0 ?
+                PROFILE_POWER_SAVE : PROFILE_BALANCED);
         pthread_mutex_unlock(&lock);
         break;
     case POWER_HINT_VIDEO_ENCODE:
@@ -255,15 +251,6 @@ static struct hw_module_methods_t power_module_methods = {
     .open = NULL,
 };
 
-static int get_feature(__attribute__((unused)) struct power_module *module,
-                       feature_t feature)
-{
-    if (feature == POWER_FEATURE_SUPPORTED_PROFILES) {
-        return PROFILE_MAX;
-    }
-    return -1;
-}
-
 struct power_module HAL_MODULE_INFO_SYM = {
     .common = {
         .tag = HARDWARE_MODULE_TAG,
@@ -277,6 +264,5 @@ struct power_module HAL_MODULE_INFO_SYM = {
 
     .init = power_init,
     .setInteractive = power_set_interactive,
-    .powerHint = power_hint,
-    .getFeature = get_feature
+    .powerHint = power_hint
 };
