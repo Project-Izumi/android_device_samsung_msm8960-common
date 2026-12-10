@@ -36,3 +36,6 @@
 
 /data/cam u:object_r:izumi_camera_socket_dir:s0
 /data/cam/sock[0-9]+ -s u:object_r:camera_socket:s0
+
+# Read-only modem firmware mountpoint, also present in the system root image.
+/firmware-mdm(/.*)?    u:object_r:firmware_file:s0
