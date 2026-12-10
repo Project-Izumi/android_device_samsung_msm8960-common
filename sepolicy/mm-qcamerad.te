@@ -1,6 +1,6 @@
-allow mm-qcamerad system_data_file:dir { write remove_name add_name };
+allow mm-qcamerad izumi_camera_socket_dir:dir rw_dir_perms;
 
-type_transition mm-qcamerad system_data_file:sock_file camera_socket "cam_socket0";
+type_transition mm-qcamerad izumi_camera_socket_dir:sock_file camera_socket;
 allow mm-qcamerad camera_socket:sock_file { create unlink write };
 
 type_transition mm-qcamerad system_data_file:file radio_data_file;

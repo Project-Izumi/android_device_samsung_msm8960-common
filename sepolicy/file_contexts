@@ -33,3 +33,6 @@
 
 # Non-DT MSM8960 UIO platform device; retain the bounded rmtfs mapping.
 /sys/devices/platform/msm_sharedmem/uio/uio[0-9]+(/.*)? u:object_r:sysfs_uio_file:s0
+
+/data/cam u:object_r:izumi_camera_socket_dir:s0
+/data/cam/sock[0-9]+ -s u:object_r:camera_socket:s0

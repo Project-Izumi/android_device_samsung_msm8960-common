@@ -1,0 +1,22 @@
+Izumi d2 camera socket path adaptation
+
+The Samsung camera HAL, liboemcamera and mm-qcamera-daemon use the literal
+/data/cam_socket%d. Android 11 labels /data as system_data_root_file and forbids
+vendor camera services from creating entries there. Izumi replaces only that
+NUL-terminated string with /data/cam/sock%d plus padding, preserving the ELF
+layout and every section except .rodata. Known input hashes and output hashes
+are recorded in vendor/samsung/d2-common/camera-socket-relocation.json.
+
+Init creates /data/cam mode 0770 media:camera. SELinux uses a private directory
+label, grants the camera daemon directory access and creates camera_socket
+entries. Mediaserver (legacy HAL1 host) gets directory traversal and the existing
+camera socket access. No write permission on /data itself is added.
+
+The camera daemon, irsc_util and mpdecision are installed under /vendor/bin,
+matching their Android 11 executable labels. Their old /system/bin init paths
+would resolve to generic system_file and fail the intended domain transition.
+
+Regenerate deterministically with manifest tools/relocate_camera_sockets.py
+from the workspace root. Only the three exact known ARM ELF32 inputs are accepted.
+This adaptation does not prove camera ABI compatibility or successful capture;
+front/rear cameras, autofocus, video and legacy face metadata require hardware tests.

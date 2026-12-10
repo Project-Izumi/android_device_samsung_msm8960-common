@@ -35,10 +35,14 @@ present in the d2 kernel. The stale SYS_RAWIO permission has been removed;
 no /dev/mem permission is added. This preserves the established d2 solution
 used by LineageOS 14.1, while MF1 modem interoperability still needs testing.
 
-Legacy camera code requesting sockets directly under /data needs a dedicated
-directory/label adaptation; broad writes to the /data root are not granted.
+The three known camera binaries are adapted to use /data/cam/sock%d, with
+a private directory created by init and a dedicated label. Only their socket
+path string changes; ELF layout and executable code remain unchanged. Broad
+writes to the /data root are not granted. Camera debug dumps/face-album paths
+that still target /data remain a runtime audit item.
 Unrestricted executable text relocations against system_file were removed.
-Camera blob relocation and socket behavior remain unverified on hardware.
+The camera and Adreno ELF inputs show no DT_TEXTREL flag in the static audit;
+socket behavior and all camera functionality remain unverified on hardware.
 
 Removed DAC bypasses may expose incorrect legacy device-node ownership. Fix
 specific ueventd/init ownership or service groups after checking stock behavior

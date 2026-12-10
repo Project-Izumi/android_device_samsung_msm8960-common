@@ -3,3 +3,6 @@ type proc_bthc, fs_type, sysfs_type, proc_type;
 type sensors_efs_file, file_type;
 type sysfs_wifi_nv_path, fs_type, sysfs_type;
 type wifi_efs_file, file_type;
+
+# Private IPC directory for the legacy Samsung camera binaries.
+type izumi_camera_socket_dir, file_type, data_file_type, core_data_file_type;
