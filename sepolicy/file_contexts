@@ -46,3 +46,5 @@
 
 # Generic Health 2.0 service adapted for d2.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.health@2\.0-service\.d2 u:object_r:hal_health_default_exec:s0
+
+/(vendor|system/vendor)/bin/hw/android\.hardware\.sensors@1\.0-service\.d2 u:object_r:hal_sensors_default_exec:s0
