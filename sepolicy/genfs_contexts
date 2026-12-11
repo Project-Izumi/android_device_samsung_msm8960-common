@@ -1,1 +1,6 @@
 genfscon proc /bluetooth/sleep u:object_r:proc_bthc:s0
+
+# d2 board-m2.c sec-battery (id -1); sec_battery.c registers these supplies.
+genfscon sysfs /devices/platform/sec-battery/power_supply/battery u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/sec-battery/power_supply/usb u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/sec-battery/power_supply/ac u:object_r:sysfs_batteryinfo:s0

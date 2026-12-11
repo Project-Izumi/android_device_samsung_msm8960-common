@@ -43,3 +43,6 @@
 # InvenSense device nodes belong to the dedicated Android 11 sensor HAL.
 /dev/mpu    u:object_r:sensors_device:s0
 /dev/mpuirq u:object_r:sensors_device:s0
+
+# Generic Health 2.0 service adapted for d2.
+/(vendor|system/vendor)/bin/hw/android\.hardware\.health@2\.0-service\.d2 u:object_r:hal_health_default_exec:s0
