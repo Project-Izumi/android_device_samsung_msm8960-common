@@ -7,3 +7,8 @@ binder_call(bootanim, system_server)
 binder_call(audioserver, bootanim)
 # Used by the bootanimation audio gate to exclude userspace reboot playback.
 get_prop(bootanim, userspace_reboot_exported_prop)
+
+# Native AudioTrack submits metrics through this Binder service. Fix7 shows
+# repeated lookup denial in its audio thread; no generic service grants.
+allow bootanim mediametrics_service:service_manager find;
+binder_call(bootanim, mediametrics)
